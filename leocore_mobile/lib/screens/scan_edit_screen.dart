@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io' show File;
-import 'dart:typed_data' show Uint8List;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../theme/tokens.dart';
@@ -52,11 +52,17 @@ class _ScanEditScreenState extends State<ScanEditScreen> {
   @override
   void initState() {
     super.initState();
+    // Portrait only: the preview plus the thumbnail, filter, fix, slider and
+    // scope rows need more height than a phone has in landscape, which
+    // collapsed the preview to nothing and pushed "Create PDF" off screen.
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     _render();
   }
 
   @override
   void dispose() {
+    // Empty list = hand orientation back to the platform's own setting.
+    SystemChrome.setPreferredOrientations(const []);
     _shown?.dispose();
     for (final i in _originals.values) {
       i.dispose();
