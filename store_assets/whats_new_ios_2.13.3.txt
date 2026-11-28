@@ -1,3 +1,16 @@
-• Stock count: remove any counted item from the Counted tab (bin button)
-• New count sheet: branch and warehouse shown on two lines, so long names are no longer cut off
-• Stock count sheets in Draft / Ready to process, counting in any unit, and supplier-code search (from 2.13.2)
+• New Adjust pages screen after scanning, with a live preview — choose a filter
+  (Original+, Auto colour, Clean white, Grayscale, Black & white or Original),
+  fix Shadows, Edges and Straighten, and set brightness, contrast and colour
+  for one page or for all of them
+• Hold a page to compare it with the original
+• Stock count sheets: save a count as Draft or Ready to process, then reopen,
+  edit or delete it later — each sheet keeps its count date, branch and
+  warehouse, and who counted every line
+• Count in any unit — 2 Bag + 4 Kg is totalled in the stock unit for you
+• Remove any counted item from the Counted tab
+• Find items by supplier code, item code, barcode or part of the name, with
+  those codes shown under every item name
+• Stock is shown with its unit, and the scanner's Back button returns you to
+  the screen you opened it from
+• Long branch and warehouse names are no longer cut off on a new count sheet
+• Uses less memory on long scans, plus fixes and stability improvements

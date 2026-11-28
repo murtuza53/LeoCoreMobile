@@ -1,0 +1,1 @@
+Scanned pages now open in an Adjust screen with a live preview, filters and fixes. Stock counts save as sheets you can reopen, and you can count in any unit.
