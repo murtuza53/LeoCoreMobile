@@ -1,7 +1,7 @@
 # LeoCore ERP — App Store Submission Pack
 
-Bundle ID: `sek.leocore.erp` · Team: `QH862RRRJ6` · Latest shipped: `2.10.0` build `12`
-In flight: nothing (2.13.0 live, phased release reaches 100% on 2026-11-18)
+Bundle ID: `sek.leocore.erp` · Team: `QH862RRRJ6` · Latest shipped: `2.13.0` build `16`
+In flight: `2.13.3` build `19` (iOS skips 2.13.1 and 2.13.2 — Android shipped vc17, vc18)
 Target: iPhone only · Min iOS 15.0
 
 ---
@@ -706,6 +706,87 @@ EU** (presumably the DSA trader requirements), yet
 `availableInNewTerritories` is **true**, so it auto-joins any territory Apple
 adds. Those settings pull against each other. Left as-is — it was not part of
 what was asked.
+
+**2026-11-28** — 2.13.3 build 19 uploaded and submitted, `WAITING_FOR_REVIEW`
+(submission `f6f3d70c`, 18:26 UTC). **iOS skips 2.13.1 and 2.13.2.** Three
+things in this cycle are worth carrying forward.
+
+### 1. A real bug, found only by rotating the phone
+
+2.13.1 added the `scan_edit_screen.dart` "Adjust pages" editor. In landscape its
+fixed rows — thumbnails 72, filters 48, fixes 44, three sliders, the Apply-to
+row — exceed a phone's height, so the `Expanded` preview collapsed to nothing
+and the stack overflowed by exactly **70px** on an iPhone 17 Pro, pushing
+"Create PDF" off the bottom. Release builds hide the stripes and still clip.
+
+Fixed in `e39dc9f`: `initState` pins `portraitUp`, `dispose` hands orientation
+back with an empty list. This implements the intent already in
+`AndroidManifest.xml` ("the document scanner screens are portrait-only"), which
+a `uses-feature` tag declares but **does not enforce** — so Android vc19 has the
+same break and the same fix.
+
+**`lib/main_screenshot.dart` is what made this findable.** Murtuza added it in
+2.13.3: a debug-only entry that drives real screens with demo data and no
+sign-in, so no Simulator UI automation and no single-session logout.
+
+```
+flutter run -t lib/main_screenshot.dart --dart-define=SHOT=scan_edit
+```
+
+SHOT: count | count_search | count_counted | products | products_search |
+product | scan_edit. To probe an orientation, add a temporary
+`SystemChrome.setPreferredOrientations` in that file and revert it after — it
+never ships, since release builds `lib/main.dart`.
+
+### 2. `docs/MOBILE_API.md` dates every server feature — use it
+
+Added by Murtuza (1.6.52, synced to 1.6.64). Its §12 "What changed" table maps
+features to LeoCore versions, which turns "is the demo server new enough?" into
+a lookup. Probing live markers against it pinned the server exactly:
+
+| Marker | Needs | Meaning |
+|---|---|---|
+| `thumbUrl`, `hasMore` | 1.6.52 | present |
+| `GET /menu` version 2 | 1.6.53 | absent -> server was **1.6.52** |
+| `uom`, `supplierCode` | 1.6.64 | absent |
+| `GET /inventory/stock-counts` | 1.6.64 | **404** |
+
+That 404 was a **submission blocker**, not a cosmetic gap:
+`count_screen.dart` loads the sheet list in a post-frame callback the moment
+Stock Count opens, and on failure replaces the whole screen with an error and a
+Retry that cannot succeed. A whole menu item, listed in these review notes,
+would have been a dead page — for the reviewer *and* for any customer on a
+pre-1.6.64 server. Submission was held until the demo server was upgraded.
+
+**Before shipping a release that targets a new LeoCore version, probe the demo
+server for that version's markers.** Being two API releases behind is normal.
+
+### 3. Upgrading the server changed which RBAC path review exercises
+
+The upgrade crossed 1.6.53, so `/menu` is now **v2** and the reviewer hits the
+**real** permissions path — not the v1 fallback that 2.13.0 shipped against and
+that the 2026-11-11 entry verified. Re-checked: `mic` returns **16 features**,
+which diff **exactly 16-for-16** against the app's own `Feat` keys, so nothing
+hides. Business Health is now granted directly via `MobileFinanceReports`
+instead of riding on `mAnalytics`.
+
+Still demo-data gaps, neither of which errors: `supplierCode` is absent from
+`/products` (so supplier-code search cannot be shown — item code and barcode
+work), and `/documents/lookup` returns `canDelete: false`, hiding the
+delete-attachment button. Granting `mic` that right is the same kind of fix as
+the Barcode Labels grant in section 9b.
+
+Not done this cycle: no signed-in Simulator run against the v2 server. The
+16-for-16 key match is the evidence that the UI will populate.
+
+### Release notes
+
+Murtuza writes `whats_new_ios_*.txt` himself now and they are good, but his
+2.13.3 file folds in **2.13.2 only** — iOS skipped 2.13.1 as well, so the Adjust
+pages editor, the largest feature iOS had not seen, would have shipped
+unannounced. The iOS file is the three releases merged, scan editor first.
+**When iOS skips more than one version, check every skipped file, not just the
+newest.**
 
 ## What phased release actually throttles
 
