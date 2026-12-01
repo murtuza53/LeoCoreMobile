@@ -144,7 +144,7 @@ class ProductRow extends StatelessWidget {
                 // Full product name — up to two lines so long names aren't cut off.
                 Text(product.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.25)),
                 const SizedBox(height: 3),
-                ItemCodes(code: product.code, supplierCode: product.supplierCode, barcode: product.barcode, size: 12),
+                ItemCodes(code: product.code, supplierCode: product.supplierCode, barcode: product.barcode, brand: product.brand, size: 12),
                 const SizedBox(height: 6),
                 _ListStock(product.stock, unit: product.stockUnit),
               ],

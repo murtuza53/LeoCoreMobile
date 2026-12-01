@@ -492,6 +492,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
                 name: MockData.byId(e.key).name,
                 barcode: MockData.byId(e.key).barcode,
                 supplierCode: MockData.byId(e.key).supplierCode,
+                brand: MockData.byId(e.key).brand,
                 expected: e.value,
                 uom: MockData.byId(e.key).unit,
                 // demo: the sugar can also be counted in cartons of 10

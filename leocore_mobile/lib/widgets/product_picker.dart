@@ -128,7 +128,7 @@ class _PickRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                ItemCodes(code: p.code, supplierCode: p.supplierCode, barcode: p.barcode),
+                ItemCodes(code: p.code, supplierCode: p.supplierCode, barcode: p.barcode, brand: p.brand),
                 const SizedBox(height: 4),
                 Row(children: [
                   Text(Money.fmt(p.price), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),

@@ -113,7 +113,7 @@ class LowStockScreen extends StatelessWidget {
                   children: [
                     Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
-                    ItemCodes(code: p.code, supplierCode: p.supplierCode, barcode: p.barcode),
+                    ItemCodes(code: p.code, supplierCode: p.supplierCode, barcode: p.barcode, brand: p.brand),
                     Text('${context.tr('reorder')} $reorder ${context.tr('pcs')}', style: TextStyle(fontSize: 11.5, color: lc.mut)),
                   ],
                 ),
@@ -164,7 +164,7 @@ class LowStockScreen extends StatelessWidget {
                     children: [
                       Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      ItemCodes(code: r.code, supplierCode: r.supplierCode, barcode: r.barcode),
+                      ItemCodes(code: r.code, supplierCode: r.supplierCode, barcode: r.barcode, brand: r.brand),
                       Text('${r.onHand} ${context.tr('pcs on hand')}', style: TextStyle(fontSize: 11.5, color: lc.mut)),
                     ],
                   ),

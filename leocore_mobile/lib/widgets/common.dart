@@ -605,8 +605,11 @@ class ItemCodes extends StatelessWidget {
   final String code;
   final String supplierCode;
   final String barcode;
+  /// The item's brand, shown FIRST and bold on the same line - the line scales down to fit, so a row never
+  /// gets taller (lists and the count sheet keep as many items on screen as before).
+  final String brand;
   final double size;
-  const ItemCodes({super.key, required this.code, this.supplierCode = '', this.barcode = '', this.size = 11.5});
+  const ItemCodes({super.key, required this.code, this.supplierCode = '', this.barcode = '', this.brand = '', this.size = 11.5});
 
   /// Item code / supplier code / barcode colours (light, dark).
   static Color codeColour(LcColors lc) => lc.tprim;
@@ -617,14 +620,15 @@ class ItemCodes extends StatelessWidget {
   Widget build(BuildContext context) {
     final lc = context.lc;
     final b = Theme.of(context).brightness;
-    final parts = <(String, Color)>[];
+    final parts = <(String, Color, FontWeight)>[];
     final seen = <String>{};
-    void add(String v, Color c) {
+    void add(String v, Color c, [FontWeight w = FontWeight.w600]) {
       final t = v.trim();
       if (t.isEmpty || !seen.add(t.toLowerCase())) return;
-      parts.add((t, c));
+      parts.add((t, c, w));
     }
 
+    add(brand, lc.ink, FontWeight.w800);
     add(code, codeColour(lc));
     add(supplierCode, supplierColour(b));
     add(barcode, barcodeColour(b));
@@ -636,7 +640,7 @@ class ItemCodes extends StatelessWidget {
         TextSpan(children: [
           for (var i = 0; i < parts.length; i++) ...[
             if (i > 0) TextSpan(text: '  ·  ', style: TextStyle(color: lc.line)),
-            TextSpan(text: parts[i].$1, style: TextStyle(color: parts[i].$2)),
+            TextSpan(text: parts[i].$1, style: TextStyle(color: parts[i].$2, fontWeight: parts[i].$3)),
           ],
         ]),
         maxLines: 1,

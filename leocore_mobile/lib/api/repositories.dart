@@ -95,6 +95,7 @@ class StockRowData {
   final String name;
   final String barcode;
   final String supplierCode;
+  final String brand;
   final int onHand;
   final int daysIdle;
   const StockRowData({
@@ -105,6 +106,7 @@ class StockRowData {
     required this.onHand,
     this.daysIdle = 0,
     this.supplierCode = '',
+    this.brand = '',
   });
 }
 
@@ -357,6 +359,7 @@ class CountSheetLine {
           name: _s(m, ['name']),
           barcode: _s(m, ['barcode']),
           supplierCode: _s(m, ['supplierCode']),
+          brand: _s(m, ['brand']),
           expected: _i(m, ['systemQty']),
           uom: _s(m, ['baseUomCode', 'uomCode']),
           units: CountUnit.listFrom(m['units']),
@@ -394,6 +397,7 @@ class CountSheetRow {
   final String name;
   final String barcode;
   final String supplierCode;
+  final String brand;
   final int expected;
   final String uom;
   final List<CountUnit> units;
@@ -404,6 +408,7 @@ class CountSheetRow {
     required this.barcode,
     required this.expected,
     this.supplierCode = '',
+    this.brand = '',
     this.uom = '',
     this.units = const [],
   });
@@ -785,6 +790,7 @@ class LeoRepository {
                 name: _s(m, ['name']),
                 barcode: _s(m, ['barcode']),
                 supplierCode: _s(m, ['supplierCode']),
+                brand: _s(m, ['brand']),
                 expected: _i(m, ['systemQty', 'expected', 'onHand']),
                 uom: _s(m, ['uomCode', 'uom']),
                 units: CountUnit.listFrom(m['units']),
@@ -926,6 +932,7 @@ class LeoRepository {
         name: _s(j, ['name'], 'Unnamed'),
         barcode: _s(j, ['barcode']),
         supplierCode: _s(j, ['supplierCode']),
+        brand: _s(j, ['brand']),
         onHand: _i(j, ['onHand']),
         daysIdle: _i(j, ['daysIdle']),
       );
