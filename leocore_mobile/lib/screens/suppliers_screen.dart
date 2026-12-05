@@ -82,6 +82,16 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    // The supplier's own documents (trade licence, CR, …): view, scan and attach.
+                    GestureDetector(
+                      onTap: () => app.openPartyDocs('supplier', s.id, s.name),
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                        child: Icon(Icons.attach_file, size: 20, color: lc.icon, semanticLabel: context.tr('Documents')),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
                     if (s.out != 0) ...[MoneyText(s.out, size: 13.5), const SizedBox(width: 4)] else
                       Text(context.tr('Statement'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: lc.tprim)),
                     Icon(Icons.chevron_right, size: 18, color: lc.mut),

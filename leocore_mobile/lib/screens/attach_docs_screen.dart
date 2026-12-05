@@ -42,6 +42,25 @@ class _AttachDocsScreenState extends State<AttachDocsScreen> {
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
     final batch = app.docBatchMode;
+    // Party mode: a customer's / supplier's own documents - no number to look up, no match-by-name.
+    final party = app.docPartyKind;
+    if (party != null) {
+      return Stack(
+        children: [
+          Column(
+            children: [
+              ScreenHeader(
+                title: context.tr(party == 'supplier' ? 'Supplier documents' : 'Customer documents'),
+                subtitle: app.docPartyName,
+                onBack: app.leavePartyDocs,
+              ),
+              Expanded(child: _buildSingle(context, app)),
+            ],
+          ),
+          _buildStickyBar(context, app),
+        ],
+      );
+    }
 
     return Stack(
       children: [
@@ -78,9 +97,17 @@ class _AttachDocsScreenState extends State<AttachDocsScreen> {
       _num.value = TextEditingValue(text: app.docNumber, selection: TextSelection.collapsed(offset: app.docNumber.length));
     }
 
+    final partyMode = app.docPartyKind != null;
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 6, 16, found ? 120 : 24),
       children: [
+        if (partyMode) ...[
+          Text(context.tr('Trade licence, CR copy, VAT certificate and other papers. They appear in the Documents tab on the web.'),
+              style: TextStyle(fontSize: 12, color: lc.mut)),
+          if (app.docLookupBusy)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 30), child: Center(child: CircularProgressIndicator(strokeWidth: 2.4))),
+        ],
+        if (!partyMode) ...[
         Text(context.tr('Document number'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: lc.mut)),
         const SizedBox(height: 6),
         Row(
@@ -113,6 +140,7 @@ class _AttachDocsScreenState extends State<AttachDocsScreen> {
         ),
         const SizedBox(height: 12),
         if (look != null && !app.docLookupBusy) _resultBanner(context, look),
+        ],
         if (found && app.docAttachments != null) ...[
           const SizedBox(height: 16),
           SectionLabel('${context.tr('Attached')} (${app.docAttachments!.length})'),

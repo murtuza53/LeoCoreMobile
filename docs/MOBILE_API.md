@@ -382,6 +382,13 @@ onResponse(res):
 | GET | `/documents/{docType}/{docId}/attachments` | Re-load the attachment list | View |
 | GET | `/documents/attachments/{id}/file` | Open a file; `?download=true` to download | View |
 | DELETE | `/documents/attachments/{id}` | Delete an attachment (record **and** file) | Delete |
+| GET | `/parties/{customer\|supplier}/{id}/documents` | A customer's / supplier's own documents (1.6.68+), lookup shape | Customers / Suppliers (view) |
+| POST | `/parties/{customer\|supplier}/{id}/documents` | Attach files to the customer / supplier (multipart `files`), attach shape | + Documents Edit |
+
+Customer / supplier documents are the files of the web **Documents** tab (DocType `Customer` / `Supplier`). The GET
+answers like `/documents/lookup` (`found`, `docType`, `docId`, `docNumber` = party name, `docTypeLabel`, `canAttach`,
+`canDelete`, `attachments`); the POST like `/documents/attach`. Their files open / delete through the same
+`/documents/attachments/{id}` endpoints; opening a party's file needs that party page (or Documents) rights.
 
 ---
 

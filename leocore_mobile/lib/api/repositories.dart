@@ -660,6 +660,16 @@ class LeoRepository {
     return AttachResult.fromJson(j);
   }
 
+  /// A customer's / supplier's own documents (LeoCore 1.6.68+), in the lookup shape. [kind] = customer | supplier.
+  Future<DocLookup> partyDocuments(String kind, int id) async =>
+      DocLookup.fromJson(await _client.getJson('/parties/$kind/$id/documents'));
+
+  /// Attaches files to a customer / supplier (multipart; repeatable `files` part).
+  Future<AttachResult> attachPartyDocuments(String kind, int id, List<String> filePaths) async {
+    final j = await _client.postMultipart('/parties/$kind/$id/documents', field: 'files', filePaths: filePaths, fields: const {});
+    return AttachResult.fromJson(j);
+  }
+
   Future<List<DocAttachment>> documentAttachments(String docType, int docId) async {
     final j = await _client.getJson('/documents/$docType/$docId/attachments');
     return parseAttachments(_pick(j, ['attachments'])) ?? const [];

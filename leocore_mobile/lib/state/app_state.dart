@@ -61,6 +61,7 @@ enum Screen {
   managerReports,
   labels,
   documents,
+  partyDocs, // a customer's / supplier's own documents (trade licence, CR, …) — the Attach Docs screen in party mode
   reports,
   settings,
   more,
@@ -823,6 +824,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         Screen.customers || Screen.customer => mCustomers,
         Screen.managerReports => mAnalytics || mFinance,
         Screen.documents => mDocuments,
+        Screen.partyDocs => docPartyKind == 'supplier' ? mSuppliers : mCustomers,
         Screen.suppliers => mSuppliers,
         Screen.statementPicker || Screen.statement => mStatements,
         Screen.invoice => mSale,
@@ -1088,6 +1090,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       case Screen.labels:
       case Screen.documents:
         nav(Screen.more);
+        return true;
+      case Screen.partyDocs:
+        leavePartyDocs();
         return true;
       case Screen.products:
       case Screen.customers:
@@ -3054,7 +3059,64 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   /// Attachment being fetched or deleted, for row spinners.
   int? attachmentBusyId;
 
+  // Party mode (1.6.68+): attaching to a customer / supplier instead of a transaction. Same screen, same
+  // scan / photo / gallery / files staging; no document number - the party is already known.
+  String? docPartyKind; // 'customer' | 'supplier'
+  int docPartyId = 0;
+  String docPartyName = '';
+
+  void _resetAttach() {
+    docNumber = '';
+    docLookup = null;
+    docAttachments = null;
+    attachResult = null;
+    attachFiles.clear();
+    pageShots.clear();
+    docBatchMode = false;
+    batchDocs.clear();
+  }
+
+  /// Open the customer's / supplier's Documents (the web "Documents" tab) to view and add files.
+  void openPartyDocs(String kind, int id, String name) {
+    if (demoMode) {
+      showToast(t('Document attach is available after live sign-in'));
+      return;
+    }
+    _resetAttach();
+    docPartyKind = kind;
+    docPartyId = id;
+    docPartyName = name;
+    nav(Screen.partyDocs);
+    _loadPartyDocs();
+  }
+
+  void leavePartyDocs() {
+    final back = docPartyKind == 'supplier' ? Screen.suppliers : Screen.customer;
+    docPartyKind = null;
+    _resetAttach();
+    nav(back);
+  }
+
+  Future<void> _loadPartyDocs() async {
+    final kind = docPartyKind;
+    if (kind == null) return;
+    docLookupBusy = true;
+    notifyListeners();
+    try {
+      docLookup = await _repo.partyDocuments(kind, docPartyId);
+      docAttachments = docLookup!.attachments ?? const [];
+    } on ApiException catch (e) {
+      showToast(e.status == 404 && e.code != 'NOT_FOUND' ? t('Update the LeoCore server to attach documents here') : e.message);
+    } catch (_) {
+      showToast(t('Could not load the documents'));
+    } finally {
+      docLookupBusy = false;
+      notifyListeners();
+    }
+  }
+
   void openAttachDocs() {
+    docPartyKind = null;
     docNumber = '';
     docLookup = null;
     docAttachments = null;
@@ -3454,8 +3516,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     attachBusy = true;
     notifyListeners();
     try {
-      final res = await _repo.attachDocuments(look.docNumber.isNotEmpty ? look.docNumber : docNumber.trim(),
-          attachFiles.map((f) => f.path).toList());
+      final paths = attachFiles.map((f) => f.path).toList();
+      final res = docPartyKind != null
+          ? await _repo.attachPartyDocuments(docPartyKind!, docPartyId, paths)
+          : await _repo.attachDocuments(look.docNumber.isNotEmpty ? look.docNumber : docNumber.trim(), paths);
       attachResult = res;
       if (res.attachments != null) docAttachments = res.attachments;
       if (res.success && res.attached > 0) {

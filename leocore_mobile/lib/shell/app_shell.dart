@@ -114,6 +114,7 @@ class _AppShellState extends State<AppShell> {
       Screen.managerReports => const ManagerReportsScreen(),
       Screen.labels => const LabelsScreen(),
       Screen.documents => const AttachDocsScreen(),
+      Screen.partyDocs => const AttachDocsScreen(),
       Screen.settings => const SettingsScreen(),
       Screen.more => const MoreScreen(),
     };

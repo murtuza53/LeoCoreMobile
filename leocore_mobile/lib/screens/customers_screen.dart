@@ -172,7 +172,7 @@ class CustomerScreen extends StatelessWidget {
               height: 64,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [Icon(icon, size: 20, color: color), const SizedBox(height: 4), Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600))],
+                children: [Icon(icon, size: 20, color: color), const SizedBox(height: 4), Text(label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, height: 1.15))],
               ),
             ),
           ),
@@ -225,6 +225,8 @@ class CustomerScreen extends StatelessWidget {
                 quick(Icons.chat_bubble_outline, context.tr('WhatsApp'), lc.ok, app.waCust),
                 const SizedBox(width: 9),
                 quick(Icons.location_on_outlined, context.tr('Navigate'), lc.icon, app.navCust),
+                const SizedBox(width: 9),
+                quick(Icons.attach_file, context.tr('Attach Document'), lc.icon, () => app.openPartyDocs('customer', c.id, c.name)),
               ]),
               const SizedBox(height: 12),
               LcCard(
