@@ -1,7 +1,7 @@
 name: leocore_mobile
 description: "LeoCore ERP Mobile — companion app for LeoCore ERP (Bahrain)."
 publish_to: 'none'
-version: 2.13.3+19
+version: 2.13.4+20
 
 environment:
   sdk: ^3.5.0

@@ -1,0 +1,5 @@
+• Attach documents to customers and suppliers: scan, photo, gallery or files
+• Attach Docs shows the customer / supplier, date and amount of the document, to check against the paper copy
+• Brand shown with the item code on product lists
+• Adjust pages: new Back button next to Create PDF
+• Keyboard no longer covers the Attach button after scanning
