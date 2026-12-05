@@ -16,6 +16,14 @@ class DocLookup {
   final bool canAttach;
   final bool canDelete;
 
+  /// Who the document is with and its total, to tally the paper copy (LeoCore 1.6.68+).
+  /// Empty / null on older servers — the banner then shows only type + number.
+  final String partyLabel; // Customer | Supplier | Paid to | Received from | Accounts
+  final String party;
+  final String docDate; // yyyy-MM-dd
+  final double? amount;
+  final String currency;
+
   /// Files already on the document, newest first. Null on servers before
   /// 1.6.52, which don't return the list (hide view/delete then).
   final List<DocAttachment>? attachments;
@@ -28,6 +36,11 @@ class DocLookup {
     this.queried = '',
     this.canAttach = true,
     this.canDelete = false,
+    this.partyLabel = '',
+    this.party = '',
+    this.docDate = '',
+    this.amount,
+    this.currency = '',
     this.attachments,
   });
 
@@ -41,6 +54,11 @@ class DocLookup {
         // Older servers don't send the flags: attaching was always allowed.
         canAttach: j.containsKey('canAttach') ? _b(j['canAttach']) : true,
         canDelete: _b(j['canDelete']),
+        partyLabel: _s(j['partyLabel']),
+        party: _s(j['party']),
+        docDate: _s(j['docDate']),
+        amount: j['amount'] is num ? (j['amount'] as num).toDouble() : double.tryParse(_s(j['amount'])),
+        currency: _s(j['currency']),
         attachments: parseAttachments(j['attachments']),
       );
 }

@@ -520,7 +520,12 @@ notes, GRNs, purchase inquiries, journal vouchers). A file extension on `number`
   "docType": "JournalEntry",
   "docId": 3361,
   "docNumber": "JV-2026-0035",
-  "docTypeLabel": "Journal / Voucher",
+  "docTypeLabel": "Payment Voucher",          // vouchers: Payment / Receipt / Journal Voucher (was "Journal / Voucher" before 1.6.68)
+  "partyLabel": "Supplier",                   // 1.6.68+: Customer | Supplier | Paid to | Received from | Accounts | null
+  "party": "ACME Trading W.L.L",              // 1.6.68+: who it is with (JV with no party: "Dr <account> · Cr <account>") | null
+  "docDate": "2026-11-12",                    // 1.6.68+: document date | null
+  "amount": 125.500,                          // 1.6.68+: document total in its own currency (vouchers: total debits) | null
+  "currency": "BHD",                          // 1.6.68+ | null
   "canAttach": true,
   "canDelete": false,
   "attachmentCount": 2,

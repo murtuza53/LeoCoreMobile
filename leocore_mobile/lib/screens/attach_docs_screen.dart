@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../models/documents.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
+import '../utils/money.dart';
 import '../widgets/common.dart';
 
 /// Attach Docs (LeoCore 1.6.x) — two modes:
@@ -188,6 +189,19 @@ class _AttachDocsScreenState extends State<AttachDocsScreen> {
     );
   }
 
+  /// "12/11/2026 · BHD 125.500" — the date and total under the party name (empty on older servers).
+  static String _glanceLine(DocLookup look) {
+    final parts = <String>[];
+    final d = DateTime.tryParse(look.docDate);
+    if (d != null) {
+      parts.add('${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}');
+    }
+    if (look.amount != null) {
+      parts.add('${look.currency.isNotEmpty ? '${look.currency} ' : ''}${Money.fmt(look.amount!)}');
+    }
+    return parts.join(' · ');
+  }
+
   Widget _resultBanner(BuildContext context, DocLookup look) {
     final lc = context.lc;
     final found = look.found;
@@ -208,6 +222,14 @@ class _AttachDocsScreenState extends State<AttachDocsScreen> {
                   children: [
                     Text(look.docTypeLabel, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: lc.ok)),
                     Text(look.docNumber, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                    // Just enough to tally the paper in hand: who it is with, the date and the total.
+                    if (look.party.isNotEmpty)
+                      Text(look.party,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    if (_glanceLine(look).isNotEmpty)
+                      Text(_glanceLine(look), style: TextStyle(fontSize: 11.5, color: lc.mut)),
                   ],
                 )
               : Text('${context.tr('Document not found')}${look.queried.isNotEmpty ? ' · ${look.queried}' : ''}',
@@ -291,7 +313,13 @@ class _AttachDocsScreenState extends State<AttachDocsScreen> {
             children: [
               Text(d.fileName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
               Text(
-                d.status == 'error' ? (d.message ?? context.tr('Upload failed')) : (d.lookup?.docTypeLabel ?? ''),
+                d.status == 'error'
+                    ? (d.message ?? context.tr('Upload failed'))
+                    : [
+                        d.lookup?.docTypeLabel ?? '',
+                        d.lookup?.party ?? '',
+                        if (d.lookup != null) _glanceLine(d.lookup!),
+                      ].where((x) => x.isNotEmpty).join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 11, color: d.status == 'error' ? lc.bad : lc.ok),
