@@ -420,6 +420,7 @@ class _AttachDocsScreenState extends State<AttachDocsScreen> {
     final status = await app.ensureCameraPermission();
     if (status == 'granted') {
       await app.attachScanDocument();
+      FocusManager.instance.primaryFocus?.unfocus(); // land on the Attach button, keyboard closed
       return;
     }
     if (!context.mounted) return;
@@ -613,7 +614,12 @@ class _Source extends StatelessWidget {
     final lc = context.lc;
     return Expanded(
       child: GestureDetector(
-        onTap: onTap,
+        // Close the keyboard first: otherwise, coming back from the scanner / camera / picker, the document
+        // number field takes focus again and the keyboard covers the Attach button.
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          onTap();
+        },
         behavior: HitTestBehavior.opaque,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
