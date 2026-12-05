@@ -199,6 +199,14 @@ class _ScanEditScreenState extends State<ScanEditScreen> {
     Navigator.of(context).pop(out);
   }
 
+  /// Back / ✕: return to the previous screen; asks first when pages were adjusted.
+  Future<void> _leave() async {
+    if (_saving >= 0) return;
+    if (!_changed || await _confirmDiscard()) {
+      if (mounted) Navigator.of(context).pop();
+    }
+  }
+
   Future<bool> _confirmDiscard() async {
     if (_saving >= 0) return false;
     final lc = context.lc;
@@ -243,16 +251,7 @@ class _ScanEditScreenState extends State<ScanEditScreen> {
             many ? '${context.tr('Adjust pages')} (${_cur + 1}/${_pages.length})' : context.tr('Adjust page'),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
-          leading: IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () async {
-              if (!_changed && _saving < 0) {
-                Navigator.of(context).pop();
-              } else if (await _confirmDiscard() && context.mounted) {
-                Navigator.of(context).pop();
-              }
-            },
-          ),
+          leading: IconButton(icon: const Icon(Icons.close), onPressed: _leave),
           actions: [
             TextButton(
               onPressed: _a == ScanAdjust(tone: widget.initialTone) ? null : () => _set(ScanAdjust(tone: widget.initialTone)),
@@ -461,14 +460,23 @@ class _ScanEditScreenState extends State<ScanEditScreen> {
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: PrimaryButton(
-                  _saving >= 0
-                      ? '${context.tr('Preparing page')} ${_saving + 1}/${_pages.length}…'
-                      : context.tr('Create PDF'),
-                  icon: Icons.picture_as_pdf_outlined,
-                  busy: _saving >= 0,
-                  onTap: _done,
-                ),
+                child: Row(children: [
+                  // Back: leave without making the PDF (same as ✕ / the phone's Back)
+                  if (_saving < 0) ...[
+                    SizedBox(width: 104, child: OutlineButton2(context.tr('Back'), onTap: _leave)),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: PrimaryButton(
+                      _saving >= 0
+                          ? '${context.tr('Preparing page')} ${_saving + 1}/${_pages.length}…'
+                          : context.tr('Create PDF'),
+                      icon: Icons.picture_as_pdf_outlined,
+                      busy: _saving >= 0,
+                      onTap: _done,
+                    ),
+                  ),
+                ]),
               ),
             ],
           ),

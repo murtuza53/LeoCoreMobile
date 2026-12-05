@@ -329,6 +329,7 @@ const Map<String, String> kArabic = {
   'This cash sale has unsaved items. Save it as a draft before leaving, or discard the changes?':
       'تحتوي فاتورة البيع النقدي هذه على أصناف غير محفوظة. هل تريد حفظها كمسودة قبل المغادرة أم تجاهل التغييرات؟',
   'Discard': 'تجاهل',
+  'Back': 'رجوع',
   'Keep editing': 'متابعة التعديل',
   'Save': 'حفظ',
 
